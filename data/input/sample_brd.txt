@@ -1,0 +1,14 @@
+# Business Requirement Document: User Login & Checkout System
+
+## Feature 1: User Authentication
+Users must be able to log in to access their profile and perform transactions.
+- Fields: Email (string, valid format), Password (string, min 8 chars).
+- Valid Login: Redirect to dashboard.
+- Invalid Login: Show error "Invalid credentials".
+- Lockout: After 3 failed attempts, lock account for 15 minutes.
+
+## Feature 2: Shopping Cart Checkout
+Once logged in, users can proceed to checkout items in their cart.
+- Requires valid Address and Payment Method (Credit Card).
+- If Cart is empty: Disallow checkout, show "Add items first".
+- Successful payment: Deduct inventory, trigger confirmation email, redirect to Order Success page.

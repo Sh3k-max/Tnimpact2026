@@ -1,0 +1,29 @@
+# Business Requirement Document (BRD)
+## Project: E-Commerce Payment Gateway Integration
+
+### 1. Introduction
+This document outlines the business requirements for integrating a new third-party payment gateway (Stripe) into the existing e-commerce platform.
+
+### 2. Functional Requirements
+#### 2.1 Checkout Process
+- Upon clicking "Proceed to Checkout", the user must be redirected to the secure Payment Page.
+- The Payment Page must display the total order amount, cart summary, and provide options for Credit/Debit Card, Net Banking, and UPI.
+- Users must enter Card Number, Expiry Date, and CVV for card payments. All fields are mandatory.
+- The system must validate the card number using the Luhn algorithm before submission.
+
+#### 2.2 Payment Authorization and Capture
+- Upon submitting payment details, the system must call the Stripe API to authorize the payment.
+- If authorized, the system must capture the funds immediately.
+- The system must handle timeout scenarios. If the API does not respond within 30 seconds, display an error message "Payment Gateway Time-out. Please try again."
+
+#### 2.3 Post-Payment Actions
+- **Success:** If payment is successful, the order status in the database must be updated to "PAID", inventory should be deducted, and a confirmation email must be sent to the user containing the Order ID and Transaction ID. The user is redirected to the /order-success page.
+- **Failure:** If payment fails (e.g., insufficient funds, decline), the user must be redirected to the /payment-failed page with an option to "Retry Payment". The order status remains "PENDING".
+
+#### 2.4 Refunds
+- Admin users must have the ability to initiate full or partial refunds directly from the Admin Dashboard using the Transaction ID.
+- Refunds must be processed within 5-7 business days.
+
+### 3. Non-Functional Requirements
+- **Security:** Ensure PCI-DSS compliance. No card details should be stored on our local servers.
+- **Performance:** Payment processing must not exceed 3 seconds under normal load.

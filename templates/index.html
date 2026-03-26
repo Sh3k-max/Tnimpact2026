@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Test Generator</title>
+    <!-- Google Fonts for Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Marked.js for parsing Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fa-solid fa-robot"></i> Configuration</h2>
+            </div>
+            
+            <div class="sidebar-section">
+                <label for="data-dir">Documents Directory</label>
+                <div class="input-wrapper">
+                    <i class="fa-regular fa-folder"></i>
+                    <input type="text" id="data-dir" value="data/input" title="Directory containing requirement documents (PDF, TXT, DOCX)">
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <label for="framework">Automation Framework</label>
+                <div class="input-wrapper select-wrapper">
+                    <i class="fa-solid fa-code"></i>
+                    <select id="framework">
+                        <option value="Selenium Python">Selenium Python</option>
+                        <option value="Playwright Python">Playwright Python</option>
+                        <option value="Cypress JS">Cypress JS</option>
+                        <option value="Playwright TS">Playwright TS</option>
+                        <option value="Selenium Java">Selenium Java</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="divider"></div>
+            
+            <div class="sidebar-section settings-info">
+                <h3>Settings</h3>
+                <div class="info-badge">
+                    <i class="fa-solid fa-microchip"></i>
+                    <span>Model: {{ default_model }}</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header">
+                <h1>AI-Powered Test Case & Script Generator</h1>
+                <p>Generate comprehensive test cases and automation scripts directly from your Business Requirement Documents (BRDs).</p>
+            </header>
+
+            <!-- Step 1: Ingest Documents -->
+            <section class="card" id="step-1">
+                <div class="card-header">
+                    <div class="step-indicator">1</div>
+                    <h2>Ingest Documents</h2>
+                </div>
+                <div class="card-body row-layout">
+                    <button id="btn-load" class="btn primary-btn pulse-glow">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Load Documents
+                    </button>
+                    <div id="load-status" class="status-message"></div>
+                </div>
+            </section>
+
+            <!-- Step 2: Generate Tests -->
+            <section class="card disabled" id="step-2">
+                <div class="card-header">
+                    <div class="step-indicator">2</div>
+                    <h2>Generate Tests</h2>
+                </div>
+                <div class="card-body flex-col">
+                    <div class="input-group">
+                        <label for="query">Feature Description (Query)</label>
+                        <textarea id="query" placeholder="e.g., User Login process with valid and invalid credentials..." rows="4" disabled></textarea>
+                    </div>
+                    
+                    <button id="btn-generate" class="btn primary-btn shine-effect" disabled>
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Output
+                    </button>
+
+                    <div id="generate-status" class="status-message"></div>
+                    
+                    <!-- Results Area (Hidden by default) -->
+                    <div id="results-area" class="results-area hidden">
+                        <div class="tabs">
+                            <button class="tab-btn active" data-target="tab-test-cases">Test Cases</button>
+                            <button class="tab-btn" data-target="tab-script">Automation Script</button>
+                            <button class="tab-btn" data-target="tab-evaluation" id="btn-tab-eval"><i class="fa-solid fa-chart-line"></i> Evaluation Report</button>
+                        </div>
+                        
+                        <div class="tab-content active" id="tab-test-cases">
+                            <div class="actions-bar">
+                                <button id="btn-download-tc" class="btn secondary-btn small-btn">
+                                    <i class="fa-solid fa-download"></i> Download Markdown
+                                </button>
+                            </div>
+                            <div class="markdown-render-area" id="tc-render-area"></div>
+                        </div>
+                        
+                        <div class="tab-content" id="tab-script">
+                            <div class="actions-bar">
+                                <button id="btn-download-script" class="btn secondary-btn small-btn">
+                                    <i class="fa-solid fa-download"></i> Download Script
+                                </button>
+                            </div>
+                            <pre><code id="script-render-area"></code></pre>
+                        </div>
+
+                        <div class="tab-content" id="tab-evaluation">
+                            <div class="actions-bar">
+                                <button id="btn-run-eval" class="btn primary-btn small-btn">
+                                    <i class="fa-solid fa-play"></i> Run Quality Evaluation
+                                </button>
+                                <div id="eval-status" class="status-message" style="display:inline-block; margin-left: 1rem;"></div>
+                            </div>
+                            <div class="markdown-render-area" id="eval-render-area"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 3: Hackathon Innovation Suite -->
+            <section class="card disabled" id="step-3">
+                <div class="card-header" style="justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div class="step-indicator" style="background: linear-gradient(135deg, #f59e0b, #ef4444); box-shadow: 0 0 15px rgba(245, 158, 11, 0.5);">⭐</div>
+                        <h2>Innovation Suite</h2>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="tabs" style="margin-bottom: 1rem;">
+                        <button class="tab-btn active inn-tab" data-target="tab-multimodal"><i class="fa-solid fa-image"></i> Multimodal</button>
+                        <button class="tab-btn inn-tab" data-target="tab-healing"><i class="fa-solid fa-staff-snake"></i> Auto-Heal</button>
+                        <button class="tab-btn inn-tab" data-target="tab-synthetic"><i class="fa-solid fa-database"></i> Data Gen</button>
+                        <button class="tab-btn inn-tab" data-target="tab-chaos"><i class="fa-solid fa-skull-crossbones"></i> API Chaos</button>
+                    </div>
+
+                    <!-- Multimodal Tab -->
+                    <div class="tab-content active inn-content" id="tab-multimodal">
+                        <div class="flex-col">
+                            <div class="input-group">
+                                <label>Upload UI Mockup</label>
+                                <input type="file" id="inn-image" accept="image/*" style="padding: 0.5rem; background: rgba(15, 23, 42, 0.6); color: white; border: 1px solid var(--border-color); border-radius: 0.5rem; width: 100%;">
+                            </div>
+                            <div class="input-group">
+                                <label>Query</label>
+                                <textarea id="inn-query" placeholder="Describe what to test in this UI..." rows="2"></textarea>
+                            </div>
+                            <button id="btn-inn-multimodal" class="btn primary-btn"><i class="fa-solid fa-wand-magic"></i> Generate Script</button>
+                            <div id="status-multimodal" class="status-message"></div>
+                            <pre><code id="res-multimodal"></code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Healing Tab -->
+                    <div class="tab-content inn-content" id="tab-healing">
+                        <div class="flex-col">
+                            <div class="input-group">
+                                <label>Broken Script</label>
+                                <textarea id="inn-broken-script" rows="2" placeholder="Paste failing Playwright/Selenium code..."></textarea>
+                            </div>
+                            <div class="input-group">
+                                <label>Error Log</label>
+                                <textarea id="inn-error-log" rows="2" placeholder="Paste the trace or error..."></textarea>
+                            </div>
+                            <div class="input-group">
+                                <label>New DOM Snippet</label>
+                                <textarea id="inn-new-dom" rows="2" placeholder="Paste the new HTML where it fails..."></textarea>
+                            </div>
+                            <button id="btn-inn-heal" class="btn primary-btn"><i class="fa-solid fa-notes-medical"></i> Heal Script</button>
+                            <div id="status-healing" class="status-message"></div>
+                            <pre><code id="res-healing"></code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Synthetic Data Tab -->
+                    <div class="tab-content inn-content" id="tab-synthetic">
+                        <div class="flex-col">
+                            <div class="input-group">
+                                <label>Business Rules</label>
+                                <textarea id="inn-rules" rows="3" placeholder="e.g. User must be >18, credit score > 700..."></textarea>
+                            </div>
+                            <button id="btn-inn-synthetic" class="btn primary-btn"><i class="fa-solid fa-database"></i> Generate JSON Data</button>
+                            <div id="status-synthetic" class="status-message"></div>
+                            <pre><code id="res-synthetic"></code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Chaos Tab -->
+                    <div class="tab-content inn-content" id="tab-chaos">
+                        <div class="flex-col">
+                            <div class="input-group">
+                                <label>API Specification Snippet</label>
+                                <textarea id="inn-api-spec" rows="4" placeholder="Paste OpenAPI/Swagger snippet..."></textarea>
+                            </div>
+                            <button id="btn-inn-chaos" class="btn primary-btn"><i class="fa-solid fa-spider"></i> Generate Fuzzer</button>
+                            <div id="status-chaos" class="status-message"></div>
+                            <pre><code id="res-chaos"></code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
